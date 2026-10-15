@@ -1,0 +1,13 @@
+# NAME: XiaoHongShu (含 RedNote 海外版)
+# NOTE: Clash/Mihomo classical 格式，内容与 rules/XiaoHongShu.list（QuantumultX 格式）保持同步
+#       xiaohongshu.com / xhscdn.com / xhscdn.net / fengkongcloud.com 收录自
+#       blackmatrix7/ios_rule_script 的 XiaoHongShu.list
+#       rnote.com / rednotecdn.com 是 rednote App 实测抓包确认的主力域名，上游尚未收录
+# UPDATED: 2026-10-15
+payload:
+  - DOMAIN-SUFFIX,xiaohongshu.com
+  - DOMAIN-SUFFIX,xhscdn.com
+  - DOMAIN-SUFFIX,xhscdn.net
+  - DOMAIN-SUFFIX,fengkongcloud.com
+  - DOMAIN-SUFFIX,rnote.com
+  - DOMAIN-SUFFIX,rednotecdn.com
