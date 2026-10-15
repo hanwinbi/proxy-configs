@@ -1,5 +1,6 @@
 # 该文件是 ClaudeRules.conf（Quantumult X）的 FIClash / Mihomo 等效版本
 # 策略组划分、规则顺序、DNS 行为尽量保持一致，细节差异见各段注释
+# 策略组名称加了 emoji，跟你另一份 sing-box 配置（prefer-ipv4-template.json）风格对齐
 # 订阅地址已脱敏，真实 token 不进公开仓库（和 qx_config.template.conf 一致）
 # UPDATED: 2026-10-15
 
@@ -64,7 +65,7 @@ proxy-providers:
 
 # ===================== 节点分组（对应 [policy] 里的 url-latency-benchmark / static 节点策略） =====================
 proxy-groups:
-  - name: Auto
+  - name: "⚡ 自动选择"
     type: url-test
     use: [main]
     url: http://www.gstatic.com/generate_204
@@ -72,7 +73,7 @@ proxy-groups:
     tolerance: 0
     exclude-filter: "1\\.[1-9]x|[2-9]x|到期|重置"
 
-  - name: Hong Kong
+  - name: "🇭🇰 Hong Kong"
     type: url-test
     use: [main]
     url: http://www.gstatic.com/generate_204
@@ -81,7 +82,7 @@ proxy-groups:
     filter: "🇭🇰|香港|Hong Kong|HK|hk"
     exclude-filter: "1\\.[1-9]x|[2-9]x|到期|重置"
 
-  - name: Taiwan
+  - name: "🇹🇼 Taiwan"
     type: url-test
     use: [main]
     url: http://www.gstatic.com/generate_204
@@ -90,7 +91,7 @@ proxy-groups:
     filter: "🇹🇼|台湾|Taiwan|TW|tw|台北"
     exclude-filter: "1\\.[1-9]x|[2-9]x|到期|重置"
 
-  - name: Singapore
+  - name: "🇸🇬 Singapore"
     type: url-test
     use: [main]
     url: http://www.gstatic.com/generate_204
@@ -99,7 +100,7 @@ proxy-groups:
     filter: "🇸🇬|新加坡|Singapore|SG|sg"
     exclude-filter: "1\\.[1-9]x|[2-9]x|到期|重置"
 
-  - name: United States
+  - name: "🇺🇸 United States"
     type: url-test
     use: [main]
     url: http://www.gstatic.com/generate_204
@@ -108,7 +109,7 @@ proxy-groups:
     filter: "🇺🇸|美国|United States|US|us"
     exclude-filter: "1\\.[1-9]x|[2-9]x|到期|重置"
 
-  - name: Japan
+  - name: "🇯🇵 Japan"
     type: url-test
     use: [main]
     url: http://www.gstatic.com/generate_204
@@ -120,78 +121,81 @@ proxy-groups:
   # 对应 static = Regions：没有落进上面任何一个地区分组、也没过期/倍率标记的节点统一归到这里
   # QX 原版用 (?!...) 负向先行断言排除，mihomo 的 Go regexp 不支持先行断言，
   # 改用 exclude-filter（语义完全等价：排除匹配到的节点）
-  - name: Regions
+  - name: "🗺️ Regions"
     type: select
     use: [main]
     exclude-filter: "🇭🇰|香港|Hong Kong|HK|hk|🇹🇼|台湾|Taiwan|TW|tw|台北|🇸🇬|新加坡|Singapore|SG|sg|🇺🇸|美国|United States|US|us|🇯🇵|日本|Japan|JP|jp|1\\.[1-9]x|[2-9]x|到期|重置"
 
   # ===== 以下对应 [policy] 里的 static 策略组 =====
-  - name: Outside
+  - name: "🌍 Outside"
     type: select
-    proxies: [Auto, Hong Kong, Taiwan, Japan, Regions, United States, Singapore, DIRECT]
+    proxies: ["⚡ 自动选择", "🇭🇰 Hong Kong", "🇹🇼 Taiwan", "🇯🇵 Japan", "🗺️ Regions", "🇺🇸 United States", "🇸🇬 Singapore", DIRECT]
 
-  - name: Apple
+  - name: "🍎 Apple"
     type: select
-    proxies: [DIRECT, Outside, Hong Kong, Taiwan, Singapore, Japan, United States]
+    proxies: [DIRECT, "🌍 Outside", "🇭🇰 Hong Kong", "🇹🇼 Taiwan", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States"]
 
-  - name: AI Suite
+  - name: "🤖 AI Suite"
     type: select
-    proxies: [Outside, Hong Kong, Taiwan, Singapore, Japan, United States]
+    proxies: ["🌍 Outside", "🇭🇰 Hong Kong", "🇹🇼 Taiwan", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States"]
 
-  - name: China Media
+  - name: "📺 China Media"
     type: select
-    proxies: [DIRECT, Outside]
+    proxies: [DIRECT, "🌍 Outside"]
 
-  - name: Global Media
+  - name: "🎬 Global Media"
     type: select
-    proxies: [Outside, Hong Kong, Taiwan, Singapore, Japan, United States, DIRECT]
+    proxies: ["🌍 Outside", "🇭🇰 Hong Kong", "🇹🇼 Taiwan", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States", DIRECT]
 
-  - name: Netflix
+  - name: "🎞️ Netflix"
     type: select
-    proxies: [Global Media, Hong Kong, Taiwan, Singapore, Japan, United States]
+    proxies: ["🎬 Global Media", "🇭🇰 Hong Kong", "🇹🇼 Taiwan", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States"]
 
-  - name: Spotify
+  - name: "🎵 Spotify"
     type: select
-    proxies: [DIRECT, Global Media, Hong Kong, Taiwan, Singapore, Japan, United States]
+    proxies: [DIRECT, "🎬 Global Media", "🇭🇰 Hong Kong", "🇹🇼 Taiwan", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States"]
 
-  - name: YouTube
+  - name: "▶️ YouTube"
     type: select
-    proxies: [Global Media, Hong Kong, Taiwan, Singapore, Japan, United States]
+    proxies: ["🎬 Global Media", "🇭🇰 Hong Kong", "🇹🇼 Taiwan", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States"]
 
-  - name: Google
+  - name: "🌐 Google"
     type: select
-    proxies: [Global Media, Hong Kong, Taiwan, Singapore, Japan, United States]
+    proxies: ["🎬 Global Media", "🇭🇰 Hong Kong", "🇹🇼 Taiwan", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States"]
 
-  - name: Microsoft
+  - name: "🪟 Microsoft"
     type: select
-    proxies: [DIRECT, Outside]
+    proxies: [DIRECT, "🌍 Outside"]
 
-  - name: Telegram
+  - name: "✈️ Telegram"
     type: select
-    proxies: [Outside, DIRECT, Singapore]
+    proxies: ["🌍 Outside", DIRECT, "🇸🇬 Singapore"]
 
-  - name: Twitter
+  - name: "💬 Twitter"
     type: select
-    proxies: [Global Media, Hong Kong, Taiwan, Singapore, Japan, United States]
+    proxies: ["🎬 Global Media", "🇭🇰 Hong Kong", "🇹🇼 Taiwan", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States"]
 
-  - name: AppleUpdate
+  - name: "🚫 AppleUpdate"
     type: select
     proxies: [REJECT, DIRECT]
 
-  - name: Speedtest
+  - name: "🏎️ Speedtest"
     type: select
-    proxies: [DIRECT, Hong Kong, Taiwan, Singapore, Japan, United States]
+    proxies: [DIRECT, "🇭🇰 Hong Kong", "🇹🇼 Taiwan", "🇸🇬 Singapore", "🇯🇵 Japan", "🇺🇸 United States"]
 
-  - name: AdBlock
+  - name: "🛑 AdBlock"
     type: select
     proxies: [REJECT, DIRECT]
 
   # 对应 static = Fallback：filter_local 最后 final 落到的策略组
-  - name: Fallback
+  # 名字直接复用你 sing-box 配置里 route.final 的 "🐟 漏网之鱼"
+  - name: "🐟 漏网之鱼"
     type: select
-    proxies: [Outside, DIRECT]
+    proxies: ["🌍 Outside", DIRECT]
 
 # ===================== 规则集（对应 [filter_remote]，同一批 blackmatrix7 源，换成 Clash 格式） =====================
+# 这里的 key（AdBlock/Netflix/...）只是规则源的引用名，不是策略组，所以不加 emoji；
+# 真正显示给你看的策略组名称在上面 proxy-groups 里
 rule-providers:
   AdBlock:
     type: http
@@ -331,43 +335,43 @@ rule-providers:
 rules:
   # ① 特殊修正：GeQ1an/Rules 已停止维护，原配置里也是禁用状态，这里不还原
   # ② 广告与劫持屏蔽
-  - RULE-SET,AdBlock,AdBlock
-  - RULE-SET,Hijacking,AdBlock
+  - RULE-SET,AdBlock,🛑 AdBlock
+  - RULE-SET,Hijacking,🛑 AdBlock
   # ③ 局域网直连
   - RULE-SET,Lan,DIRECT
   # ④ 微信直连
   - RULE-SET,WeChat,DIRECT
   # ⑤ 具体应用规则
-  - RULE-SET,OpenAI,AI Suite
-  - RULE-SET,Claude,AI Suite
-  - RULE-SET,Gemini,AI Suite
-  - RULE-SET,Copilot,AI Suite
-  - RULE-SET,XiaoHongShu,China Media
-  - RULE-SET,Netflix,Netflix
-  - RULE-SET,Spotify,Spotify
-  - RULE-SET,YouTube,YouTube
-  - RULE-SET,Google,Google
-  - RULE-SET,Telegram,Telegram
-  - RULE-SET,Twitter,Twitter
+  - RULE-SET,OpenAI,🤖 AI Suite
+  - RULE-SET,Claude,🤖 AI Suite
+  - RULE-SET,Gemini,🤖 AI Suite
+  - RULE-SET,Copilot,🤖 AI Suite
+  - RULE-SET,XiaoHongShu,📺 China Media
+  - RULE-SET,Netflix,🎞️ Netflix
+  - RULE-SET,Spotify,🎵 Spotify
+  - RULE-SET,YouTube,▶️ YouTube
+  - RULE-SET,Google,🌐 Google
+  - RULE-SET,Telegram,✈️ Telegram
+  - RULE-SET,Twitter,💬 Twitter
   # ⑥ 平台级规则
-  - RULE-SET,Apple,Apple
-  - RULE-SET,Microsoft,Microsoft
-  - RULE-SET,Speedtest,Speedtest
+  - RULE-SET,Apple,🍎 Apple
+  - RULE-SET,Microsoft,🪟 Microsoft
+  - RULE-SET,Speedtest,🏎️ Speedtest
   # ⑦ 宽泛境外规则
-  - RULE-SET,GlobalMedia,Global Media
-  - RULE-SET,Proxy,Outside
+  - RULE-SET,GlobalMedia,🎬 Global Media
+  - RULE-SET,Proxy,🌍 Outside
   # ⑧ 国内媒体（需在大陆兜底规则前）
-  - RULE-SET,ChinaMedia,China Media
+  - RULE-SET,ChinaMedia,📺 China Media
   # ⑨ 大陆兜底
   - RULE-SET,China,DIRECT
   # 注：原配置里的 ChinaASN（按 ASN 匹配大陆 IP 段）blackmatrix7 没有提供 Clash 格式，
   # 这里没有一对一等价物，靠下面的 GEOIP,CN,DIRECT 兜底，效果上基本重叠
 
   # ===== 对应 [filter_local] =====
-  - DOMAIN,mac-qiuchenly.yltfspace.com,Outside
-  - DOMAIN,www.packyapi.com,Outside
+  - DOMAIN,mac-qiuchenly.yltfspace.com,🌍 Outside
+  - DOMAIN,www.packyapi.com,🌍 Outside
   - DOMAIN,api.tu-zi.com,DIRECT
-  - DOMAIN,ykk.emby.moe,Outside
+  - DOMAIN,ykk.emby.moe,🌍 Outside
   - DOMAIN,sdkapp.uve.weibo.com,DIRECT
   - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
   - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
@@ -378,4 +382,4 @@ rules:
   - DOMAIN-SUFFIX,local,DIRECT
   - IP-CIDR6,2001:4860:4860::8888/32,DIRECT,no-resolve
   - GEOIP,CN,DIRECT
-  - MATCH,Fallback
+  - MATCH,🐟 漏网之鱼
