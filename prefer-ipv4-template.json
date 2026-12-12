@@ -33,23 +33,10 @@
         "server": "223.5.5.5"
       },
       {
-        "tag": "Local-DNS-Resolver",
-        "type": "udp",
-        "server_port": 53,
-        "server": "223.5.5.5"
-      },
-      {
         "tag": "Remote-DNS",
         "type": "tls",
         "detour": "🚀 节点选择",
         "server_port": 853,
-        "server": "8.8.8.8"
-      },
-      {
-        "tag": "Remote-DNS-Resolver",
-        "type": "udp",
-        "detour": "🚀 节点选择",
-        "server_port": 53,
         "server": "8.8.8.8"
       }
     ],
@@ -74,6 +61,18 @@
       {
         "action": "route",
         "rule_set": [
+          "OpenAI",
+          "Claude",
+          "Gemini",
+          "Google",
+          "Youtube"
+        ],
+        "server": "Remote-DNS"
+      },
+      {
+        "action": "route",
+        "rule_set": [
+          "GeoSite-CN",
           "GeoLocation-CN"
         ],
         "server": "Local-DNS"
@@ -430,20 +429,6 @@
         "outbound": "🎯 Direct"
       },
       {
-        "action": "route",
-        "rule_set": [
-          "GeoLocation-CN"
-        ],
-        "outbound": "🎯 Direct"
-      },
-      {
-        "action": "route",
-        "rule_set": [
-          "GeoIP-CN"
-        ],
-        "outbound": "🎯 Direct"
-      },
-      {
         "action": "reject",
         "rule_set": [
           "Category-Ads"
@@ -576,9 +561,24 @@
       {
         "action": "route",
         "rule_set": [
+          "GeoSite-CN",
+          "GeoLocation-CN"
+        ],
+        "outbound": "🎯 Direct"
+      },
+      {
+        "action": "route",
+        "rule_set": [
           "GeoLocation-!CN"
         ],
         "outbound": "🐟 漏网之鱼"
+      },
+      {
+        "action": "route",
+        "rule_set": [
+          "GeoIP-CN"
+        ],
+        "outbound": "🎯 Direct"
       }
     ],
     "rule_set": [
@@ -588,7 +588,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/category-ads-all.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -597,7 +597,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/private.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -606,7 +606,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geoip/private.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -615,7 +615,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-openai.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -624,7 +624,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-anthropic.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -633,7 +633,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-google-gemini.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -642,7 +642,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-telegram.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -651,7 +651,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/lyc8503/sing-box-rules@rule-set-geoip/geoip-telegram.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -660,7 +660,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-github.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -669,7 +669,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-google.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -678,7 +678,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-x.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -687,7 +687,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-youtube.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -696,7 +696,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-netflix.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -705,7 +705,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-spotify.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -714,7 +714,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-apple.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -723,7 +723,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-microsoft.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -732,7 +732,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-bing.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -741,7 +741,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-bing@cn.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -750,7 +750,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/bilibili.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -759,7 +759,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/bilibili@!cn.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -768,7 +768,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/bilibili-cdn.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -777,7 +777,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/bilibili-game.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -786,7 +786,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-disney.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -795,7 +795,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-tiktok.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -804,7 +804,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-facebook.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -813,7 +813,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geosite/proxymedia.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -822,7 +822,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/category-media-cn.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -831,7 +831,16 @@
         "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/geolocation-cn.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
+        }
+      },
+      {
+        "tag": "GeoSite-CN",
+        "type": "remote",
+        "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/cn.srs",
+        "format": "binary",
+        "http_client": {
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -840,7 +849,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geoip/cn.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -849,7 +858,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/geolocation-!cn.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       },
       {
@@ -858,7 +867,7 @@
         "url": "https://testingcf.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-speedtest.srs",
         "format": "binary",
         "http_client": {
-          "detour": "🚀 节点选择"
+          "detour": "🎯 Direct"
         }
       }
     ],
