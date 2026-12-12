@@ -245,12 +245,6 @@ rule-providers:
     url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Copilot/Copilot.yaml"
     path: ./ruleset/Copilot.yaml
     interval: 43200
-  XiaoHongShu:
-    type: http
-    behavior: classical
-    url: "https://raw.githubusercontent.com/hanwinbi/proxy-configs/master/rules/XiaoHongShu.yaml"
-    path: ./ruleset/XiaoHongShu.yaml
-    interval: 21600
   Netflix:
     type: http
     behavior: classical
@@ -346,7 +340,6 @@ rules:
   - RULE-SET,Claude,🤖 AI Suite
   - RULE-SET,Gemini,🤖 AI Suite
   - RULE-SET,Copilot,🤖 AI Suite
-  - RULE-SET,XiaoHongShu,📺 China Media
   - RULE-SET,Netflix,🎞️ Netflix
   - RULE-SET,Spotify,🎵 Spotify
   - RULE-SET,YouTube,▶️ YouTube
