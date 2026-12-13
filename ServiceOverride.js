@@ -3,7 +3,7 @@
 // 用法：
 //   1. 工具 → 进阶配置 → 覆写脚本 → 新建 → 粘贴全部内容（或通过 URL 导入）
 //   2. 配置 → 订阅卡片 ⋮ → 更多 → 覆写 → 模式选「脚本」→ 勾选本脚本
-//   3. 用覆写页的「预览」确认能看到 23 个策略组
+//   3. 用覆写页的「预览」确认能看到 22 个策略组
 // 说明：只接管 proxy-groups / rule-providers / rules / dns / sniffer，
 //       不碰订阅里的 proxies、proxy-providers、端口、TUN，
 //       并自动保留原订阅自带的专属节点 DNS 解析策略。
@@ -11,6 +11,11 @@
 
 function main(config) {
   config = config || {};
+
+  // 是否启用 blackmatrix7 完整广告域名库（约 29 万条，与圈叉的 Advertising.list 一致）。
+  // 默认关闭：完整库会拦截 edith-seb/lng.xiaohongshu.com 等，可能导致小红书图片、评论转圈；
+  // 关闭时只用 Advertising.yaml 里的关键词和 IP 规则。
+  var FULL_ADBLOCK = false;
 
   var URL_204 = 'http://cp.cloudflare.com/generate_204';
   var JUNK = '1\\.[1-9]x|[23]x|到期|重置|剩余|流量|官网|套餐|过期';
@@ -35,7 +40,6 @@ function main(config) {
     '🪟 Microsoft',
     '✈️ Telegram',
     '💬 Twitter',
-    '🚫 AppleUpdate',
     '🏎️ Speedtest',
     '🛑 AdBlock',
     '🐟 漏网之鱼'
@@ -67,7 +71,7 @@ function main(config) {
       type: 'url-test',
       url: URL_204,
       interval: 1800,
-      tolerance: 0,
+      tolerance: 50,
       lazy: true,
       'exclude-filter': EX
     };
@@ -104,7 +108,6 @@ function main(config) {
     { name: '🪟 Microsoft', type: 'select', proxies: ['DIRECT', '🌍 Outside'] },
     { name: '✈️ Telegram', type: 'select', proxies: ['🌍 Outside', 'DIRECT', '🇸🇬 Singapore'] },
     { name: '💬 Twitter', type: 'select', proxies: ['🎬 Global Media', '🇭🇰 Hong Kong', '🇹🇼 Taiwan', '🇸🇬 Singapore', '🇯🇵 Japan', '🇺🇸 United States'] },
-    { name: '🚫 AppleUpdate', type: 'select', proxies: ['REJECT', 'DIRECT'] },
     { name: '🏎️ Speedtest', type: 'select', proxies: ['DIRECT', '🇭🇰 Hong Kong', '🇹🇼 Taiwan', '🇸🇬 Singapore', '🇯🇵 Japan', '🇺🇸 United States'] },
     { name: '🛑 AdBlock', type: 'select', proxies: ['REJECT', 'DIRECT'] },
     { name: '🐟 漏网之鱼', type: 'select', proxies: ['🌍 Outside', 'DIRECT'] }
@@ -113,6 +116,8 @@ function main(config) {
   config['proxy-groups'] = groups;
 
   // ---- 规则集：name -> blackmatrix7 Clash 路径 ----
+  // 注意：blackmatrix7 对大规则集会拆分，X.yaml 只含关键词/IP，域名在 X_Domain.yaml，
+  //       完整版是 X_Classical.yaml。Netflix/Apple/GlobalMedia/Proxy/China 必须用 _Classical。
   var RP = {
     AdBlock: 'Advertising/Advertising',
     Hijacking: 'Hijacking/Hijacking',
@@ -122,17 +127,17 @@ function main(config) {
     Claude: 'Claude/Claude',
     Gemini: 'Gemini/Gemini',
     Copilot: 'Copilot/Copilot',
-    Netflix: 'Netflix/Netflix',
+    Netflix: 'Netflix/Netflix_Classical',
     Spotify: 'Spotify/Spotify',
     YouTube: 'YouTube/YouTube',
     Google: 'Google/Google',
     Telegram: 'Telegram/Telegram',
     Twitter: 'Twitter/Twitter',
-    Apple: 'Apple/Apple',
+    Apple: 'Apple/Apple_Classical',
     Microsoft: 'Microsoft/Microsoft',
     Speedtest: 'Speedtest/Speedtest',
-    GlobalMedia: 'GlobalMedia/GlobalMedia',
-    Proxy: 'Proxy/Proxy',
+    GlobalMedia: 'GlobalMedia/GlobalMedia_Classical',
+    Proxy: 'Proxy/Proxy_Classical',
     ChinaMedia: 'ChinaMedia/ChinaMedia',
     China: 'China/China_Classical'
   };
@@ -149,10 +154,24 @@ function main(config) {
       proxy: '🌍 Outside'
     };
   });
+  if (FULL_ADBLOCK) {
+    ruleProviders.AdBlockDomain = {
+      type: 'http',
+      behavior: 'domain',
+      format: 'yaml',
+      url: 'https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Advertising/Advertising_Domain.yaml',
+      path: './ruleset/AdBlockDomain.yaml',
+      interval: 43200,
+      proxy: '🌍 Outside'
+    };
+  }
   config['rule-providers'] = ruleProviders;
 
   // ---- 规则：顺序与 ClaudeRules.conf 一致 ----
-  config.rules = [
+  // RULE-SET 一律带 no-resolve：规则集里的 IP 规则只匹配直接用 IP 发起的连接，
+  // 不会为了匹配 IP 而把每个域名先拿去解析（否则排在第一的 AdBlock 会让所有连接都先查一次 DNS）。
+  // 真正需要解析的只留给最后的局域网 IP 和 GEOIP,CN 兜底。
+  var rules = [
     'RULE-SET,AdBlock,🛑 AdBlock',
     'RULE-SET,Hijacking,🛑 AdBlock',
     'RULE-SET,Lan,DIRECT',
@@ -173,24 +192,25 @@ function main(config) {
     'RULE-SET,GlobalMedia,🎬 Global Media',
     'RULE-SET,Proxy,🌍 Outside',
     'RULE-SET,ChinaMedia,📺 China Media',
-    'RULE-SET,China,DIRECT',
-    'DOMAIN,sdkapp.uve.weibo.com,DIRECT',
-    'DOMAIN-SUFFIX,rnote.com,DIRECT',
-    'DOMAIN-SUFFIX,xiaohongshu.com,DIRECT',
-    'DOMAIN-SUFFIX,xhs.cn,DIRECT',
-    'DOMAIN-SUFFIX,rednotecdn.com,DIRECT',
-    'DOMAIN-SUFFIX,xhscdn.com,DIRECT',
-    'DOMAIN-SUFFIX,xhscdn.net,DIRECT',
-    'IP-CIDR,10.0.0.0/8,DIRECT,no-resolve',
-    'IP-CIDR,100.64.0.0/10,DIRECT,no-resolve',
-    'IP-CIDR,127.0.0.0/8,DIRECT,no-resolve',
-    'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve',
-    'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',
-    'IP-CIDR,224.0.0.0/24,DIRECT,no-resolve',
-    'DOMAIN-SUFFIX,local,DIRECT',
+    'RULE-SET,China,DIRECT'
+  ].map(function (r) { return r + ',no-resolve'; });
+
+  if (FULL_ADBLOCK) {
+    rules.splice(1, 0, 'RULE-SET,AdBlockDomain,🛑 AdBlock');
+  }
+
+  config.rules = rules.concat([
+    // 局域网 IP 不带 no-resolve：让指向内网 IP 的自定义域名（如 NAS）也能直连；
+    // 紧接着的 GEOIP 本来就要解析，这里不会多一次查询
+    'IP-CIDR,10.0.0.0/8,DIRECT',
+    'IP-CIDR,100.64.0.0/10,DIRECT',
+    'IP-CIDR,127.0.0.0/8,DIRECT',
+    'IP-CIDR,172.16.0.0/12,DIRECT',
+    'IP-CIDR,192.168.0.0/16,DIRECT',
+    'IP-CIDR,224.0.0.0/24,DIRECT',
     'GEOIP,CN,DIRECT',
     'MATCH,🐟 漏网之鱼'
-  ];
+  ]);
 
   // ---- DNS：不用境外 DoH，同时保留原订阅自带的专属节点解析策略 ----
   var origDns = config.dns || {};
