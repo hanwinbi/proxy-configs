@@ -28,8 +28,8 @@ function main(config) {
   // ---- 策略组名称（严格对齐 Loon 19 组口径） ----
   var G = {
     OUTSIDE: '🌍 Outside',
-    AUTO: '⚡ 自动选择',
-    FALLBACK: '🐟 漏网之鱼',
+    AUTO: '⚡ Auto',
+    FALLBACK: '🐟 Fallback',
     ADBLOCK: '🛑 AdBlock',
     AI: '🤖 AI Suite',
     GOOGLE: '🌐 Google',
@@ -312,7 +312,7 @@ function main(config) {
     };
   });
 
-  // 最终展示顺序：Outside → ⚡ 自动选择 → 各业务组 → 地区节点组（HK/TW/SG/JP/US/Other）
+  // 最终展示顺序：Outside → ⚡ Auto → 各业务组 → 地区节点组（HK/TW/SG/JP/US/Other）
   var groups = [serviceGroups[0], autoGroup]
     .concat(serviceGroups.slice(1))
     .concat(regionGroups);
