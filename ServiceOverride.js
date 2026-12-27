@@ -25,24 +25,21 @@ function main(config) {
   var URL_204 = 'http://cp.cloudflare.com/generate_204';
   var ICON_BASE = 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/';
 
-  // ---- 策略组名称 ----
+  // ---- 策略组名称（严格对齐 Loon 19 组口径） ----
   var G = {
     OUTSIDE: '🌍 Outside',
     AUTO: '⚡ 自动选择',
+    FALLBACK: '🐟 漏网之鱼',
+    ADBLOCK: '🛑 AdBlock',
     AI: '🤖 AI Suite',
     GOOGLE: '🌐 Google',
-    YOUTUBE: '▶️ YouTube',
+    MICROSOFT: '🪟 Microsoft',
+    APPLE: '🍎 Apple',
     TELEGRAM: '✈️ Telegram',
-    TWITTER: '💬 Twitter',
     NETFLIX: '🎞️ Netflix',
     SPOTIFY: '🎵 Spotify',
     GMEDIA: '🎬 Global Media',
     CMEDIA: '📺 China Media',
-    APPLE: '🍎 Apple',
-    MICROSOFT: '🪟 Microsoft',
-    SPEEDTEST: '🏎️ Speedtest',
-    ADBLOCK: '🛑 AdBlock',
-    FALLBACK: '🐟 漏网之鱼',
     HK: '🇭🇰 Hong Kong',
     TW: '🇹🇼 Taiwan',
     SG: '🇸🇬 Singapore',
@@ -51,7 +48,8 @@ function main(config) {
     OTHER: '🗺️ Other'
   };
 
-  var ALL_REGIONS = [G.HK, G.TW, G.SG, G.JP, G.US];
+  // 与 Loon 一致的地区备选顺位
+  var ALL_REGIONS = [G.HK, G.TW, G.US, G.JP, G.SG];
   var BUILTIN_SET = {
     DIRECT: true,
     REJECT: true,
@@ -226,7 +224,7 @@ function main(config) {
     regionGroups.push(registerGroup(otherGroup));
   }
 
-  // ---- 构建业务策略组（顺序与 Loon / QX 对齐：核心与高频业务在前，地区节点组在后） ----
+  // ---- 构建业务策略组（顺序与成员严格对齐 Loon 19 组口径） ----
   var serviceDefs = [
     {
       name: G.OUTSIDE,
@@ -234,52 +232,30 @@ function main(config) {
       proxies: [G.AUTO].concat(ALL_REGIONS, [G.OTHER, 'DIRECT'])
     },
     {
-      // 与 Loon & QX (ClaudeRules) 同步：默认美区，顺位美/新/日/台，不含香港防 403
-      name: G.AI,
-      icon: 'AI.png',
-      proxies: [G.US, G.SG, G.JP, G.TW, G.OTHER, G.OUTSIDE]
+      name: G.FALLBACK,
+      icon: 'Round_Robin.png',
+      proxies: [G.OUTSIDE, 'DIRECT'].concat(ALL_REGIONS)
     },
     {
-      // 与 Loon 同步：直连 Outside，不套娃 Global Media
+      name: G.ADBLOCK,
+      icon: 'Advertising.png',
+      proxies: ['REJECT', 'REJECT-DROP', 'DIRECT']
+    },
+    {
+      // 与 Loon 同步：默认美区，顺位美/日/新/台/Outside，不含香港防 403
+      name: G.AI,
+      icon: 'AI.png',
+      proxies: [G.US, G.JP, G.SG, G.TW, G.OUTSIDE]
+    },
+    {
+      // 与 Loon 同步：YouTube + Google 共用，直连 Outside
       name: G.GOOGLE,
       icon: 'Google_Search.png',
       proxies: [G.OUTSIDE].concat(ALL_REGIONS)
     },
     {
-      name: G.YOUTUBE,
-      icon: 'YouTube.png',
-      proxies: [G.GMEDIA, G.OUTSIDE].concat(ALL_REGIONS)
-    },
-    {
-      // 参照 Loon：新加坡置于前列（DC5 亚太主力），DIRECT 置末并补全地区
-      name: G.TELEGRAM,
-      icon: 'Telegram_X.png',
-      proxies: [G.OUTSIDE, G.SG, G.HK, G.TW, G.JP, G.US, 'DIRECT']
-    },
-    {
-      name: G.TWITTER,
-      icon: 'Twitter.png',
-      proxies: [G.OUTSIDE].concat(ALL_REGIONS)
-    },
-    {
-      name: G.NETFLIX,
-      icon: 'Netflix.png',
-      proxies: [G.GMEDIA, G.OUTSIDE].concat(ALL_REGIONS)
-    },
-    {
-      name: G.SPOTIFY,
-      icon: 'Spotify.png',
-      proxies: ['DIRECT', G.GMEDIA, G.OUTSIDE].concat(ALL_REGIONS)
-    },
-    {
-      name: G.GMEDIA,
-      icon: 'ForeignMedia.png',
-      proxies: [G.OUTSIDE].concat(ALL_REGIONS, ['DIRECT'])
-    },
-    {
-      // 参照 Loon 补齐五大地区，便于解锁港澳台等地区内容
-      name: G.CMEDIA,
-      icon: 'DomesticMedia.png',
+      name: G.MICROSOFT,
+      icon: 'Microsoft.png',
       proxies: ['DIRECT', G.OUTSIDE].concat(ALL_REGIONS)
     },
     {
@@ -288,26 +264,29 @@ function main(config) {
       proxies: ['DIRECT', G.OUTSIDE].concat(ALL_REGIONS)
     },
     {
-      // 参照 Loon 补齐五大地区
-      name: G.MICROSOFT,
-      icon: 'Microsoft.png',
+      name: G.TELEGRAM,
+      icon: 'Telegram_X.png',
+      proxies: [G.OUTSIDE, G.SG]
+    },
+    {
+      name: G.NETFLIX,
+      icon: 'Netflix.png',
+      proxies: [G.OUTSIDE].concat(ALL_REGIONS)
+    },
+    {
+      name: G.SPOTIFY,
+      icon: 'Spotify.png',
       proxies: ['DIRECT', G.OUTSIDE].concat(ALL_REGIONS)
     },
     {
-      name: G.SPEEDTEST,
-      icon: 'Speedtest.png',
-      proxies: ['DIRECT', G.OUTSIDE].concat(ALL_REGIONS, [G.OTHER])
+      name: G.GMEDIA,
+      icon: 'ForeignMedia.png',
+      proxies: [G.OUTSIDE].concat(ALL_REGIONS)
     },
     {
-      name: G.ADBLOCK,
-      icon: 'Advertising.png',
-      proxies: ['REJECT', 'REJECT-DROP', 'DIRECT']
-    },
-    {
-      // 参照 Loon & QX 补齐自动选择与五大地区
-      name: G.FALLBACK,
-      icon: 'Round_Robin.png',
-      proxies: [G.OUTSIDE, 'DIRECT', G.AUTO].concat(ALL_REGIONS)
+      name: G.CMEDIA,
+      icon: 'DomesticMedia.png',
+      proxies: ['DIRECT', G.OUTSIDE].concat(ALL_REGIONS)
     }
   ];
 
@@ -357,10 +336,8 @@ function main(config) {
     YouTube: 'YouTube/YouTube',
     Google: 'Google/Google',
     Telegram: 'Telegram/Telegram',
-    Twitter: 'Twitter/Twitter',
     Apple: 'Apple/Apple_Classical',
     Microsoft: 'Microsoft/Microsoft',
-    Speedtest: 'Speedtest/Speedtest',
     GlobalMedia: 'GlobalMedia/GlobalMedia_Classical',
     Proxy: 'Proxy/Proxy_Classical',
     ChinaMedia: 'ChinaMedia/ChinaMedia',
@@ -425,16 +402,14 @@ function main(config) {
   rules.push('RULE-SET,Copilot,' + G.AI + ',no-resolve');
   rules.push('RULE-SET,AIExtra,' + G.AI);
 
-  // 具体应用与流媒体规则（YouTube 在 Google 之前）
+  // 具体应用与流媒体规则（YouTube 与 Loon 一致合并归入 Google）
   rules.push('RULE-SET,Netflix,' + G.NETFLIX + ',no-resolve');
   rules.push('RULE-SET,Spotify,' + G.SPOTIFY + ',no-resolve');
-  rules.push('RULE-SET,YouTube,' + G.YOUTUBE + ',no-resolve');
+  rules.push('RULE-SET,YouTube,' + G.GOOGLE + ',no-resolve');
   rules.push('RULE-SET,Google,' + G.GOOGLE + ',no-resolve');
   rules.push('RULE-SET,Telegram,' + G.TELEGRAM + ',no-resolve');
-  rules.push('RULE-SET,Twitter,' + G.TWITTER + ',no-resolve');
   rules.push('RULE-SET,Apple,' + G.APPLE + ',no-resolve');
   rules.push('RULE-SET,Microsoft,' + G.MICROSOFT + ',no-resolve');
-  rules.push('RULE-SET,Speedtest,' + G.SPEEDTEST + ',no-resolve');
 
   // 宽泛境外 / 国内媒体 / 大陆兜底
   rules.push('RULE-SET,GlobalMedia,' + G.GMEDIA + ',no-resolve');
